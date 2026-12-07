@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="dark">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TEMPLATE: replace everything marked with {{...}} and the sample content/data arrays. Keep the CSS and the script logic. -->
+<title>{{Course}} {{Exam}} Study Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#12141c; --card:#1b1e29; --ink:#e6e8ef; --muted:#9aa0b4; --line:#2c3142;
+  --accent:#7aa2ff; --accent-soft:#1f2a47; --good:#4ccf86; --good-soft:#16301f;
+  --bad:#ff6b5e; --bad-soft:#3a1d1b; --warn:#f0b04a; --warn-soft:#2f2614;
+  --code-bg:#0c0e14; --code-ink:#e6e8f0; --raised:#232737; --inline-code:#2a2f40;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.6}
+header{background:#0b0d13;border-bottom:1px solid var(--line);color:#fff;padding:28px 16px 0}
+.wrap{max-width:980px;margin:0 auto}
+header h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}
+header p{margin:6px 0 18px;color:var(--muted);font-size:14.5px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{background:transparent;border:0;color:#c3c8dc;font:600 14.5px Inter,sans-serif;padding:12px 16px;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap}
+nav button.active{background:var(--bg);color:var(--ink)}
+main{padding:24px 16px 80px}
+section.view{display:none}
+section.view.active{display:block}
+h2{font-size:22px;margin:0 0 6px;letter-spacing:-.01em}
+h3{font-size:18px;margin:26px 0 8px}
+.lead{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+code{font-family:'JetBrains Mono',monospace;font-size:.88em;background:var(--inline-code);padding:1px 5px;border-radius:5px}
+pre{font-family:'JetBrains Mono',monospace;font-size:13.5px;background:var(--code-bg);color:var(--code-ink);padding:14px 16px;border-radius:10px;overflow-x:auto;line-height:1.5;margin:10px 0}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+.c{color:#8b93ad}.k{color:#ff9ac1}.s{color:#a8e6a1}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--raised);font-weight:600}
+.tbl{overflow-x:auto}
+.box{border-radius:10px;padding:12px 14px;margin:12px 0;font-size:15px}
+.box b:first-child{display:block;margin-bottom:2px}
+.trap{background:var(--warn-soft);border-left:4px solid var(--warn)}
+.idea{background:var(--accent-soft);border-left:4px solid var(--accent)}
+.ok{background:var(--good-soft);border-left:4px solid var(--good)}
+ul,ol{padding-left:22px;margin:8px 0}
+li{margin:3px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font:500 13.5px Inter,sans-serif;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--accent);color:#0b0d13;border-color:var(--accent)}
+.btn{border:0;background:var(--accent);color:#0b0d13;font:600 14.5px Inter,sans-serif;padding:10px 18px;border-radius:10px;cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.green{background:var(--good);color:#0b0d13}.btn.red{background:var(--bad);color:#0b0d13}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:22px}
+.toc a{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);text-decoration:none;font-weight:600;font-size:14.5px}
+.toc a span{display:block;color:var(--muted);font-weight:400;font-size:13px}
+.ch-tag{display:inline-block;font:600 11.5px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:6px}
+.fc-stage{perspective:1400px;margin:10px 0 16px}
+.fc{position:relative;width:100%;min-height:300px;cursor:pointer;transform-style:preserve-3d;transition:transform .45s}
+.fc.flip{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 30px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 6px 24px rgba(0,0,0,.35);overflow:auto}
+.fc-back{transform:rotateY(180deg);background:var(--raised)}
+.fc-face .ch-tag{align-self:flex-start}
+.fc-face .q{font-size:21px;font-weight:700;line-height:1.4}
+.fc-face .a{font-size:16.5px}
+.fc-hint{position:absolute;bottom:12px;right:18px;font-size:12px;color:var(--muted)}
+.progress{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0}
+.progress div{height:100%;background:var(--accent);transition:width .3s}
+.stat{font-size:14px;color:var(--muted)}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:11px 14px;margin:8px 0;font:500 15.5px Inter,sans-serif;color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{border-color:var(--good);background:var(--good-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt:disabled{cursor:default}
+.opt code{background:var(--inline-code)}
+.qnum{font-size:13px;color:var(--muted);font-weight:600}
+.qtext{font-size:18px;font-weight:650;margin:6px 0 4px}
+.explain{margin-top:10px}
+.score-big{font-size:46px;font-weight:800;letter-spacing:-.03em}
+.review-item{border-top:1px solid var(--line);padding:12px 0}
+input.blank{font:600 13.5px 'JetBrains Mono',monospace;background:#2c3247;color:#fff;border:1.5px solid #59607a;border-radius:5px;padding:1px 4px;margin:0 1px}
+input.blank:focus{outline:none;border-color:#8fb0ff}
+input.blank.good{border-color:#4ccf86;background:#1f3d2d}
+input.blank.badb{border-color:#ff6b5e;background:#4a2424}
+input.blank.shown{border-color:#e0b04a;background:#3f3520}
+pre.fill{line-height:2}
+textarea.codearea{width:100%;min-height:170px;font:13.5px/1.5 'JetBrains Mono',monospace;background:var(--code-bg);color:var(--code-ink);border:0;border-radius:10px;padding:14px;margin:6px 0 10px;resize:vertical}
+.checks{display:flex;flex-direction:column;gap:4px;margin:6px 0}
+label.chk{font-size:15px;cursor:pointer}
+pre.uml{background:var(--raised);color:var(--ink);border:1px solid var(--line)}
+@media (max-width:600px){.fc-face .q{font-size:18px}.fc-face{padding:22px}header h1{font-size:21px}.card{padding:16px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>{{Course}} {{Exam}} Study Kit</h1>
+    <p>{{Course full name}} · {{Chapters/Weeks}} · {{topics in a few words}} · {{exam date, if known}}</p>
+    <nav id="nav">
+      <button data-v="start" class="active">Start here</button>
+      <button data-v="summary">Chapter summary</button>
+      <button data-v="cheat">Cheat sheet</button>
+      <button data-v="cards">Flashcards</button>
+      <button data-v="quiz">Quiz (MCQ)</button>
+      <button data-v="codeprac">Code practice</button><!-- remove this button and the section for non-coding subjects -->
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ================= START ================= -->
+<section class="view active" id="v-start">
+  <h2>How to use this kit</h2>
+  <p class="lead">{{One sentence on the exam format and the time available.}}</p>
+  <div class="card">
+    <ol>
+      <li><b>Read the Chapter summary</b>, one chapter at a time. Pay attention to the orange <b>Exam trap</b> boxes.</li>
+      <li><b>Run the Flashcards for that chapter</b> (filter by chapter). Mark "Got it" or "Again"; the deck repeats only the ones you missed.</li>
+      <li><b>Take the Quiz for that chapter.</b> Read every explanation, even when you got it right.</li>
+      <li>When every chapter is done: take the <b>full mixed quiz</b>, then the <b>Code practice</b>.</li>
+      <li>Right before the exam: 10 minutes on the <b>Cheat sheet</b>.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">The chapters in one picture</h3>
+    <div class="tbl"><table>
+      <tr><th>Ch</th><th>Topic</th><th>One-line idea</th></tr>
+      <tr><td>1</td><td>Variables & types</td><td>A variable is a named box that holds one value of one type.</td></tr>
+      <tr><td>2</td><td>Loops</td><td>Repeat a block of code while a condition holds or for each item.</td></tr>
+    </table></div>
+  </div>
+  <div class="card"><b>What's inside:</b> <span id="countInfo"></span></div>
+</section>
+
+<!-- ================= SUMMARY ================= -->
+<section class="view" id="v-summary">
+  <h2>Chapter summary</h2>
+  <p class="lead">Plain-language explanation first, then the exact facts from the slides.</p>
+  <div class="toc">
+    <a href="#c1" data-jump="c1">Chapter 1<span>Variables & types</span></a>
+    <a href="#c2" data-jump="c2">Chapter 2<span>Loops</span></a>
+  </div>
+
+  <div class="card" id="c1">
+    <span class="ch-tag">Chapter 1</span>
+    <h3 style="margin-top:6px">Variables and types</h3>
+    <div class="box idea"><b>Big idea</b>A variable is a labelled box. You put a value in it and use the label to read or change it later.</div>
+    <h3>Declaring a variable</h3>
+<pre><span class="k">int</span> count = 0;          <span class="c">// whole number</span>
+<span class="k">double</span> price = 9.99;    <span class="c">// decimal number</span>
+String name = <span class="s">"Sam"</span>;     <span class="c">// text</span></pre>
+    <div class="box trap"><b>Exam trap</b><code>int x = 7 / 2;</code> stores <b>3</b>, not 3.5: dividing two ints drops the fraction.</div>
+  </div>
+
+  <div class="card" id="c2">
+    <span class="ch-tag">Chapter 2</span>
+    <h3 style="margin-top:6px">Loops</h3>
+    <div class="box idea"><b>Big idea</b>A loop runs the same code again and again, so you don't have to copy it.</div>
+<pre><span class="k">for</span> (<span class="k">int</span> i = 0; i &lt; 3; i++)
+    System.out.println(i);   <span class="c">// 0 1 2</span></pre>
+    <div class="box trap"><b>Exam trap</b><code>i &lt; 3</code> runs 3 times (0, 1, 2); <code>i &lt;= 3</code> runs 4 times.</div>
+  </div>
+</section>
+
+<!-- ================= CHEAT ================= -->
+<section class="view" id="v-cheat">
+  <h2>Cheat sheet</h2>
+  <p class="lead">Everything likely to be asked, on one page.</p>
+  <div class="card">
+    <span class="ch-tag">Ch 1 · Variables & types</span>
+    <ul>
+      <li><code>int</code> whole numbers · <code>double</code> decimals · <code>String</code> text.</li>
+      <li>int ÷ int → int (fraction dropped).</li>
+    </ul>
+  </div>
+  <div class="card">
+    <span class="ch-tag">Ch 2 · Loops</span>
+    <ul>
+      <li><code>for (init; condition; update)</code> · <code>while (condition)</code>.</li>
+      <li>Count the runs: <code>&lt;</code> vs <code>&lt;=</code>.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= FLASHCARDS ================= -->
+<section class="view" id="v-cards">
+  <h2>Flashcards</h2>
+  <p class="lead">Click the card (or press Space) to flip. Then mark it. "Again" cards come back at the end. Arrow keys: → got it, ← again.</p>
+  <div class="chips" id="fcFilter"></div>
+  <div class="progress"><div id="fcBar" style="width:0%"></div></div>
+  <div class="stat" id="fcStat"></div>
+  <div class="fc-stage">
+    <div class="fc" id="fc">
+      <div class="fc-face fc-front"><span class="ch-tag" id="fcTag"></span><div class="q" id="fcQ" style="margin-top:10px"></div><div class="fc-hint">click to flip</div></div>
+      <div class="fc-face fc-back"><div class="a" id="fcA"></div></div>
+    </div>
+  </div>
+  <div class="row">
+    <button class="btn red" id="fcAgain">Again ✗</button>
+    <button class="btn green" id="fcGot">Got it ✓</button>
+    <button class="btn ghost" id="fcShuffle">Shuffle & restart</button>
+  </div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section class="view" id="v-quiz">
+  <h2>Quiz (MCQ)</h2>
+  <p class="lead">Pick a chapter (or All for the full mixed quiz). Every answer shows an explanation.</p>
+  <div class="chips" id="qzFilter"></div>
+  <div id="qzBox"></div>
+</section>
+
+<!-- ================= CODE PRACTICE ================= -->
+<section class="view" id="v-codeprac">
+  <h2>Code practice</h2>
+  <p class="lead">Part A: fill the blanks, then press Check (or Enter). Part B: write it yourself, then compare with the model answer and tick the checklist.</p>
+  <div class="chips" id="cpFilter"></div>
+  <div class="stat" id="cpStat"></div>
+  <h3>Part A: Fill in the blanks</h3>
+  <div id="fillList"></div>
+  <h3>Part B: Write it yourself</h3>
+  <div id="writeList"></div>
+</section>
+
+</main>
+
+<script>
+/* CW: chapter/week number -> tag label. Chips are built from these keys (plus 0 = All). */
+const CW = {1:"Ch 1 · Variables & types",2:"Ch 2 · Loops"};
+const CHIP_WORD = "Ch"; /* use "Week" for week-based courses */
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+/* ---------- nav ---------- */
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('active',s.id==='v-'+b.dataset.v));
+  window.scrollTo(0,0);
+});
+document.querySelectorAll('[data-jump]').forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById(a.dataset.jump).scrollIntoView({behavior:'smooth'});});
+
+/* ---------- chips ---------- */
+function chips(el,onChange){
+  if(!el) return {k:0};
+  const sel={k:0};
+  const opts=[[0,"All"]].concat(Object.keys(CW).map(k=>[+k,CHIP_WORD+" "+k]));
+  opts.forEach(([k,l])=>{const c=document.createElement('button');c.className='chip'+(k===0?' on':'');c.dataset.k=k;c.textContent=l;
+    c.onclick=()=>{sel.k=k;el.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));onChange();};el.appendChild(c);});
+  return sel;
+}
+const inSel=(sel,ch)=>sel.k===0||sel.k===ch;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+/* ---------- FLASHCARD DATA [chapter, front, back(html)] ---------- */
+const CARDS = [
+[1,"What does <code>int x = 7 / 2;</code> store?","<b>3</b>. int ÷ int drops the fraction."],
+[1,"Which type holds text?","<code>String</code>"],
+[2,"How many times does <code>for (int i = 0; i &lt; 3; i++)</code> run?","<b>3</b> times (i = 0, 1, 2)."],
+[2,"for vs while?","<b>for</b>: known number of runs. <b>while</b>: repeat until a condition becomes false."]
+];
+
+/* ---------- flashcards logic ---------- */
+let fcSel, fcDeck=[], fcI=0, fcTotal=0, fcDone=0;
+const fcEl=document.getElementById('fc');
+function fcStart(){
+  fcDeck=shuffle(CARDS.filter(c=>inSel(fcSel,c[0]))); fcI=0; fcTotal=fcDeck.length; fcDone=0; fcShow();
+}
+function fcShow(){
+  fcEl.classList.remove('flip');
+  const bar=document.getElementById('fcBar'), st=document.getElementById('fcStat');
+  bar.style.width=(fcTotal?fcDone/fcTotal*100:0)+'%';
+  if(fcI>=fcDeck.length){
+    document.getElementById('fcTag').textContent='Done';
+    document.getElementById('fcQ').innerHTML='🎉 You got all '+fcTotal+' cards. Press Shuffle & restart, or pick another chapter.';
+    document.getElementById('fcA').innerHTML='';
+    st.textContent=fcTotal+' / '+fcTotal+' learned';return;
+  }
+  const c=fcDeck[fcI];
+  document.getElementById('fcTag').textContent=CW[c[0]];
+  document.getElementById('fcQ').innerHTML=c[1];
+  document.getElementById('fcA').innerHTML=c[2];
+  st.textContent=fcDone+' / '+fcTotal+' learned · '+(fcDeck.length-fcI)+' left in this round';
+}
+fcEl.onclick=()=>fcEl.classList.toggle('flip');
+document.getElementById('fcGot').onclick=()=>{if(fcI<fcDeck.length){fcDone++;fcI++;fcShow();}};
+document.getElementById('fcAgain').onclick=()=>{if(fcI<fcDeck.length){fcDeck.push(fcDeck[fcI]);fcI++;fcShow();}};
+document.getElementById('fcShuffle').onclick=fcStart;
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('v-cards').classList.contains('active'))return;
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+  if(e.code==='Space'){e.preventDefault();fcEl.classList.toggle('flip');}
+  if(e.key==='ArrowRight')document.getElementById('fcGot').click();
+  if(e.key==='ArrowLeft')document.getElementById('fcAgain').click();
+});
+fcSel=chips(document.getElementById('fcFilter'),fcStart);
+fcStart();
+
+/* ---------- QUIZ DATA [chapter, question(html), [options(html)], correctIndex, explanation(html)] ---------- */
+const QUIZ = [
+[1,"<code>double d = 5 / 2;</code> What is d?",["2.5","2.0","3.0","Compile error"],1,"5 / 2 is int division (2), then it is widened to 2.0."],
+[1,"Which declaration is valid?",["<code>int 2x = 5;</code>","<code>String s = \"hi\";</code>","<code>double = 3.1;</code>","<code>int x == 4;</code>"],1,"Names can't start with a digit, need a name, and use a single <code>=</code>."],
+[2,"What is printed?<pre>for (int i = 1; i &lt;= 3; i++) System.out.print(i);</pre>",["012","123","1234","12"],1,"Starts at 1 and includes 3 because of <code>&lt;=</code>."],
+[2,"A <code>while</code> loop whose condition starts false runs:",["Once","Zero times","Forever","Twice"],1,"while checks the condition first; false means the body never runs."]
+];
+
+/* ---------- quiz logic ---------- */
+let qzSel, qzList=[], qzI=0, qzScore=0, qzWrong=[];
+const qzBox=document.getElementById('qzBox');
+function qzStart(){
+  qzList=shuffle(QUIZ.filter(q=>inSel(qzSel,q[0]))).map(q=>{
+    const idx=shuffle(q[2].map((_,i)=>i));
+    return {ch:q[0],q:q[1],opts:idx.map(i=>q[2][i]),ans:idx.indexOf(q[3]),ex:q[4]};
+  });
+  qzI=0;qzScore=0;qzWrong=[];qzShow();
+}
+function qzShow(){
+  if(qzI>=qzList.length){
+    const pct=qzList.length?Math.round(qzScore/qzList.length*100):0;
+    let h=`<div class="card"><div class="score-big">${qzScore} / ${qzList.length}</div><div class="stat">${pct}% · ${pct>=85?'Ready for the exam 💪':pct>=65?'Close. Review the wrong ones below, then retry.':'Re-read the summary for these chapters, then retry.'}</div><div class="row" style="margin-top:12px"><button class="btn" id="qzRetry">Retry (new order)</button></div></div>`;
+    if(qzWrong.length){h+=`<div class="card"><h3 style="margin-top:0">Review your mistakes</h3>`+qzWrong.map(w=>`<div class="review-item"><span class="ch-tag">${CW[w.ch]}</span><div class="qtext">${w.q}</div><div>✅ <b>${w.opts[w.ans]}</b></div><div class="stat">You chose: ${w.opts[w.pick]}</div><div class="explain">${w.ex}</div></div>`).join('')+`</div>`;}
+    qzBox.innerHTML=h;document.getElementById('qzRetry').onclick=qzStart;return;
+  }
+  const q=qzList[qzI];
+  qzBox.innerHTML=`<div class="progress"><div style="width:${qzI/qzList.length*100}%"></div></div>
+  <div class="card"><div class="qnum">Question ${qzI+1} of ${qzList.length} · score ${qzScore} · <span class="ch-tag">${CW[q.ch]}</span></div>
+  <div class="qtext">${q.q}</div><div id="qzOpts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div>
+  <div id="qzEx"></div></div>`;
+  qzBox.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    const pick=+b.dataset.i, ok=pick===q.ans;
+    qzBox.querySelectorAll('.opt').forEach((x,i)=>{x.disabled=true;if(i===q.ans)x.classList.add('right');});
+    if(!ok){b.classList.add('wrong');qzWrong.push({...q,pick});}else qzScore++;
+    document.getElementById('qzEx').innerHTML=`<div class="box ${ok?'ok':'trap'} explain"><b>${ok?'Correct ✓':'Not quite'}</b>${q.ex}</div><div class="row"><button class="btn" id="qzNext">${qzI+1<qzList.length?'Next →':'See results'}</button></div>`;
+    document.getElementById('qzNext').onclick=()=>{qzI++;qzShow();window.scrollTo({top:qzBox.offsetTop-20});};
+  });
+}
+qzSel=chips(document.getElementById('qzFilter'),qzStart);
+qzStart();
+
+/* ---------- CODE PRACTICE DATA (delete for non-coding subjects) ---------- */
+/* FILL: [chapter, title, instructions(html), code with [[answer|alt]] blanks]. Never put [[ right after [ : write int[ [[n]] ] */
+const FILL = [
+[1,"Declare variables","Store a whole number, a decimal and some text.",
+`[[int]] age = 20;
+[[double]] height = 1.75;
+[[String]] city = "Paris";`],
+[2,"Count to five","Print 1 to 5 on one line.",
+`for (int i = [[1]]; i [[<=]] 5; i[[++]])
+    System.out.print(i);   // 12345`]
+];
+
+/* WRITE: [chapter, title, task(html), model answer, checklist[]] */
+const WRITE = [
+[2,"Sum 1 to n","Write a method <code>sum(int n)</code> that returns 1 + 2 + … + n using a loop.",
+`public static int sum(int n) {
+    int total = 0;
+    for (int i = 1; i <= n; i++)
+        total += i;
+    return total;
+}`,["Started total at 0","Loop runs from 1 to n inclusive","Returned total"]]
+];
+
+let cpSel;
+const norm=s=>s.replace(/\s+/g,'').replace(/;$/,'');
+function renderPractice(){
+  const fl=document.getElementById('fillList'), wl=document.getElementById('writeList');
+  if(!fl||!wl) return;
+  fl.innerHTML=''; wl.innerHTML='';
+  let nf=0,nw=0;
+  FILL.forEach(f=>{
+    if(!inSel(cpSel,f[0])) return; nf++;
+    const parts=f[3].split(/\[\[(.*?)\]\]/);
+    let html='';
+    parts.forEach((p,i)=>{
+      if(i%2===0) html+=esc(p);
+      else{const alts=p.split('|');const w=Math.max(4,alts[0].length+2);
+        html+=`<input class="blank" data-ans="${esc(p)}" style="width:${w}ch" spellcheck="false" autocomplete="off" autocapitalize="off">`;}
+    });
+    const d=document.createElement('div');d.className='card';
+    d.innerHTML=`<span class="ch-tag">${CW[f[0]]}</span><div class="qtext">A${nf}. ${esc(f[1])}</div><p style="margin:2px 0 6px">${f[2]}</p><pre class="fill">${html}</pre><div class="row"><button class="btn" data-a="check">Check</button><button class="btn ghost" data-a="show">Show answers</button><button class="btn ghost" data-a="reset">Reset</button><span class="stat res"></span></div>`;
+    const inputs=[...d.querySelectorAll('input.blank')], res=d.querySelector('.res');
+    d.querySelector('[data-a=check]').onclick=()=>{
+      let ok=0; inputs.forEach(inp=>{const good=inp.dataset.ans.split('|').some(a=>norm(a)===norm(inp.value));
+        inp.classList.toggle('good',good);inp.classList.toggle('badb',!good);if(good)ok++;});
+      res.innerHTML= ok===inputs.length?`<b style="color:var(--good)">All ${ok} correct ✓</b>`:`${ok} / ${inputs.length} correct: fix the red ones, or press Show answers`;
+    };
+    d.querySelector('[data-a=show]').onclick=()=>{inputs.forEach(inp=>{inp.value=inp.dataset.ans.split('|')[0];inp.classList.remove('badb');inp.classList.add('shown');});res.textContent='Answers shown. Reset and try again from memory.';};
+    d.querySelector('[data-a=reset]').onclick=()=>{inputs.forEach(inp=>{inp.value='';inp.className='blank';});res.textContent='';};
+    inputs.forEach(inp=>inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();d.querySelector('[data-a=check]').click();}}));
+    fl.appendChild(d);
+  });
+  WRITE.forEach(w=>{
+    if(!inSel(cpSel,w[0])) return; nw++;
+    const d=document.createElement('div');d.className='card';
+    d.innerHTML=`<span class="ch-tag">${CW[w[0]]}</span><div class="qtext">B${nw}. ${esc(w[1])}</div><div style="margin:4px 0 8px">${w[2]}</div>
+    <textarea class="codearea" spellcheck="false" placeholder="Write your code here (as you would on paper)…"></textarea>
+    <div class="row"><button class="btn" data-a="model">Show model answer</button></div>
+    <div class="model" style="display:none"><pre><code>${esc(w[3])}</code></pre><b>Mark yourself:</b><div class="checks">${w[4].map(c=>`<label class="chk"><input type="checkbox"> ${esc(c)}</label>`).join('')}</div></div>`;
+    d.querySelector('[data-a=model]').onclick=e=>{const m=d.querySelector('.model');const on=m.style.display==='none';m.style.display=on?'block':'none';e.target.textContent=on?'Hide model answer':'Show model answer';};
+    d.querySelector('textarea').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const t=e.target,s=t.selectionStart;t.value=t.value.slice(0,s)+'    '+t.value.slice(t.selectionEnd);t.selectionStart=t.selectionEnd=s+4;}});
+    wl.appendChild(d);
+  });
+  document.getElementById('cpStat').textContent=`${nf} fill-in exercises · ${nw} write-it tasks`;
+}
+cpSel = chips(document.getElementById('cpFilter'), renderPractice);
+renderPractice();
+
+const nCh=Object.keys(CW).length;
+document.getElementById('countInfo').textContent=`${nCh} chapter summaries · a cheat sheet · ${CARDS.length} flashcards · ${QUIZ.length} quiz questions`+(document.getElementById('v-codeprac')?` · ${FILL.length} fill-in + ${WRITE.length} write-it code exercises.`:'.');
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+{
+  "name": "study-kit",
+  "version": "1.0.0",
+  "description": "Build an interactive study kit (summary, cheat sheet, flashcards, MCQ quiz, code practice) as one self-contained HTML page from course slides or PDFs before a quiz or exam."
+}
