@@ -44,14 +44,17 @@ Built the way exams test you:
 
 <img src="docs/header-4-v2.png" alt="Install" width="100%">
 
-**Claude Code:** copy the `skills/study-kit` folder into `~/.claude/skills/`:
+**Claude apps (web and desktop):**
 
-```bash
-git clone https://github.com/AliSalehALQattan/study-kit.git
-cp -r study-kit/skills/study-kit ~/.claude/skills/
+1. Download [study-kit.zip](https://github.com/AliSalehALQattan/study-kit/releases/latest/download/study-kit.zip). Don't unzip it.
+2. In Claude, open **Settings**, find **Skills**, and upload the zip.
+
+**Claude Code:** add this repo as a plugin source, then install it:
+
 ```
-
-**Claude apps (web/desktop):** zip the `skills/study-kit` folder and upload it in Claude's settings under **Skills**.
+/plugin marketplace add AliSalehALQattan/study-kit
+/plugin install study-kit@study-kit
+```
 
 Then attach your slides and ask for a study kit.
 
@@ -59,6 +62,7 @@ Then attach your slides and ask for a study kit.
 
 ```
 .claude-plugin/plugin.json       plugin metadata
+.claude-plugin/marketplace.json  lets Claude Code install the plugin from this repo
 skills/study-kit/SKILL.md        instructions Claude follows
 skills/study-kit/template.html   the page template (open it in a browser to try it)
 docs/                            images for this README
